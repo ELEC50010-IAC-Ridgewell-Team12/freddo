@@ -1,0 +1,31 @@
+name: Lint
+
+on:
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+
+    permissions:
+      checks: write
+      contents: read
+      pull-requests: write
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: chipsalliance/verible-linter-action@main
+        with:
+          config_file: ".rules.verible-lint"
+          paths: |
+            ./rtl
+          extra_args: "--check_syntax=true"
+          fail_on_error: "true"
+          verible_version: "latest"
+          extensions: |
+            .sv
+            .v
+            .vh
+            .svh
+          github_token: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,10 @@
+# The purpose of this file is to define technical reviewiers for PRs only.
+# This is not a legal definition for project maintainers, see MAINTAINERS.md
+
+# Global
+*       @Weissnix4711
+
+# specific dirs
+/docs/  @alex-ha-192
+/rtl/   @Weissnix4711
+/tb/    @georgerob801

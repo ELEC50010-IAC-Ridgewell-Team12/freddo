@@ -1,0 +1,22 @@
+# Workspace configuration
+.vscode/**
+!.vscode/c_cpp_properties.json
+
+# Build output
+tb/test_out
+obj_dir/
+*.bin
+*.dis
+*.vcd
+*.hex
+a.out
+a.out.reloc
+
+# Verilator crash dumps
+tb/core.*
+
+# FPGA
+synth/out
+
+# Toolchain
+synth/oss-cad-suite*

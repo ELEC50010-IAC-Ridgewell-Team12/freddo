@@ -1,0 +1,47 @@
+{
+	"folders": [
+		{
+			"path": "."
+		}
+	],
+	"settings": {
+		"editor.formatOnSave": true,
+		"[systemverilog]": {
+			"editor.defaultFormatter": "mshr-h.veriloghdl"
+		},
+		"verilog.languageServer.veribleVerilogLs.enabled": true,
+		"conventionalCommits.scopes": [
+			"rtl",
+			"rtl/alu",
+			"rtl/datapath",
+			"rtl/control",
+			"rtl/common",
+			"rtl/fred",
+			"rtl/memory",
+			"rtl/bpu",
+			"rtl/jumpbox",
+			"rtl/branching",
+			"workspace",
+			"tb",
+			"fpga"
+		],
+		"verilog.languageServer.veribleVerilogLs.arguments": "--rules_config=.rules.verible-lint",
+		"files.associations": {
+			"memory": "cpp"
+		},
+		"C_Cpp.clang_format_fallbackStyle": "{ BasedOnStyle: Google, UseTab: Never, IndentWidth: 4 }"
+	},
+	"extensions": {
+		"recommendations": [
+			"mshr-h.veriloghdl",
+			"ms-vscode.cpptools",
+			"ms-vscode.cpptools-extension-pack",
+			"ms-vscode.cmake-tools",
+			"eamodio.gitlens",
+			"davidanson.vscode-markdownlint",
+			"gruntfuggly.todo-tree",
+			"editorconfig.editorconfig",
+			"vivaxy.vscode-conventional-commits"
+		]
+	}
+}
