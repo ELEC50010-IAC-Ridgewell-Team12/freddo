@@ -1,9 +1,6 @@
-# Modified from https://github.com/orangecrab-fpga/orangecrab-examples/blob/main/verilog/blink/Makefile
+# Modified from https://github.com/orangecrab-fpga/orangecrab-examples/blob/main/verilog/blink/Makefile and https://github.com/YosysHQ/apicula/blob/master/examples/Makefile
 
-# $(OUT_DIR)/$(PROJ).* will be generated.
-# top module from ${SYNTH_DIR}/rt/${TOP}.sv
 PROJ := fred
-TOP ?= orangecrab
 
 # Specify hardware revision of your OrangeCrab: `r0.1` or `r0.2` or `r0.2.1`
 VERSION ?= r0.2.1
@@ -15,6 +12,8 @@ CLK ?= 12
 
 # verbose
 V ?= 0
+
+TOP ?= orangecrab
 
 # Out dir
 SYNTH_DIR := synth
@@ -44,18 +43,30 @@ endif
 # RTL files
 RTL_DIR := rtl
 SVH_DIR := $(RTL_DIR)/common/
-SV_FILES := $(shell find $(RTL_DIR) -name "*.sv") \
-	${SYNTH_DIR}/rtl/${TOP}.sv \
-	$(PLL_FILE).v
+SV_FILES = $(shell find $(RTL_DIR) -name "*.sv") \
+	${SYNTH_DIR}/rtl/${TOP}.sv
+
+# --- Gowin / Tang Primer 20k toolchain ---
+GOWIN_YOSYS ?= yosys
+GOWIN_NEXTPNR ?= nextpnr-himbaechel
+GOWIN_NEXTPNR_FLAGS ?= --timing-allow-fail -r
+GOWIN_YOSYS_FLAGS ?= -setundef
+
+.PHONY: tb orangecrab tangprimer20k dfu-orangecrab dfu-tangprimer20k-sram dfu-tangprimer20k-flash show toolchain clean clean-toolchain
 
 tb:
 	@./tb/doit.sh
 
-all: $(OUT_DIR)/$(PROJ).dfu | $(OUT_DIR)
+# --- OrangeCrab (ECP5) ---
 
-dfu: $(OUT_DIR)/$(PROJ).dfu | $(OUT_DIR)
-	dfu-util --alt 0 -D $<
+orangecrab: TOP := orangecrab
+orangecrab: $(OUT_DIR)/$(PROJ).dfu | $(OUT_DIR)
 
+dfu-orangecrab: TOP := orangecrab
+dfu-orangecrab: $(OUT_DIR)/$(PROJ).dfu | $(OUT_DIR)
+	dfu-util --alt 0 -D $
+
+show: TOP := orangecrab
 show: $(OUT_DIR)/$(PROJ).svg $(OUT_DIR)/$(PROJ).png | $(OUT_DIR)
 
 %.svg: %.v
@@ -65,7 +76,7 @@ show: $(OUT_DIR)/$(PROJ).svg $(OUT_DIR)/$(PROJ).png | $(OUT_DIR)
 	convert $< $@
 
 $(OUT_DIR)/$(PROJ).v: $(SV_FILES) $(SVH_DIR) $(PLL_FILE).v | $(OUT_DIR)
-	sv2v $(SV2V_VERBOSE) -Ealways -DSYNTHESIS -I $(SVH_DIR) $(SV_FILES) -w $@
+	sv2v $(SV2V_VERBOSE) -Ealways -DSYNTHESIS -I $(SVH_DIR) $(SV_FILES) $(PLL_FILE).v -w $@
 
 $(PLL_FILE).v: | $(OUT_DIR)
 	ecppll -i 48 -o $(CLK) -f $(PLL_FILE).v
@@ -98,6 +109,32 @@ $(PLL_FILE).v: | $(OUT_DIR)
 	cp -a $< $@
 	dfu-suffix -v 1209 -p 5af0 -a $@
 
+# --- Tang Primer 20k (Gowin) ---
+# Reuses $(OUT_DIR)/$(PROJ)-primer20k.v as the synthesis input.
+
+tangprimer20k: TOP := tangprimer20k
+tangprimer20k: $(OUT_DIR)/$(PROJ)-primer20k.fs
+
+dfu-tangprimer20k-sram: TOP := tangprimer20k
+dfu-tangprimer20k-sram: $(OUT_DIR)/$(PROJ)-primer20k.fs
+	openFPGALoader -b tangprimer20k $<
+
+dfu-tangprimer20k-flash: TOP := tangprimer20k
+dfu-tangprimer20k-flash: $(OUT_DIR)/$(PROJ)-primer20k.fs
+	openFPGALoader -b tangprimer20k -f $<
+
+%-primer20k.fs: %-primer20k.json
+	gowin_pack -c -d GW2A-18 -o $@ $<
+
+%-primer20k.json: %-primer20k-synth.json synth/primer20k.cst
+	$(GOWIN_NEXTPNR) $(GOWIN_NEXTPNR_FLAGS) --json $< --write $@ --device GW2A-LV18PG256C8/I7 --vopt family=GW2A-18 --vopt cst=synth/primer20k.cst
+
+%-primer20k-synth.json: %-primer20k.v
+	$(GOWIN_YOSYS) -D LEDS_NR=6 -D OSC_TYPE_OSC -D INV_BTN=0 -D CPU_FREQ=27 -D BAUD_RATE=115200 -D NUM_HCLK=5 -p "read_verilog -sv $^; synth_gowin -top $(TOP) -json $@ -family gw2a $(GOWIN_YOSYS_FLAGS)"
+
+$(OUT_DIR)/$(PROJ)-primer20k.v: $(SV_FILES) $(SVH_DIR) | $(OUT_DIR)
+	sv2v $(SV2V_VERBOSE) -Ealways -DSYNTHESIS -I $(SVH_DIR) $(SV_FILES) -w $@
+
 $(OUT_DIR):
 	mkdir -p $@
 
@@ -116,5 +153,3 @@ clean:
 
 clean-toolchain:
 	rm -r $(TOOLCHAIN_FILE) $(TOOLCHAIN_DIR)
-
-.PHONY: sim clean tb
