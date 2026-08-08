@@ -2,6 +2,9 @@
 .vscode/**
 !.vscode/c_cpp_properties.json
 
+# Don't change workspace unintentionally
+fred.code-workspace
+
 # Build output
 tb/test_out
 obj_dir/
