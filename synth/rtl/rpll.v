@@ -1,3 +1,5 @@
+// Largely sourced from https://github.com/YosysHQ/apicula/blob/master/examples/pll/rpll.v
+// The above is licensed under the MIT License (MIT)
 module Gowin_rPLL (clkout, clkin, lock_o, reset, reset_p, clkfb, clkoutd_o, fdiv, idiv);
 output wire clkout;
 output wire lock_o;

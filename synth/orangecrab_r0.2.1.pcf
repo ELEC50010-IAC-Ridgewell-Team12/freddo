@@ -1,3 +1,5 @@
+// Sourced from https://github.com/orangecrab-fpga/orangecrab-examples/blob/main/verilog/orangecrab_r0.2.1.pcf
+// The above is licensed under the MIT License (MIT)
 LOCATE COMP "clk48" SITE "A9";
 IOBUF PORT "clk48" IO_TYPE=LVCMOS33;
 FREQUENCY PORT "clk48" 48.0 MHz;

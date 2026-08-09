@@ -47,6 +47,7 @@ Please note: FRED's testbenches requires a recent version of Verilator, as we ma
     This project primarily targets the [orangecrab](https://orangecrab-fpga.github.io/orangecrab-hardware/) ECP5 board, but also supports the Tang Primer 20k (Gowin GW2A).
 
     **OrangeCrab (ECP5):**
+
 ```bash
     # Install toolchain (linux x64 only)
     make toolchain
@@ -56,7 +57,8 @@ Please note: FRED's testbenches requires a recent version of Verilator, as we ma
     make dfu-orangecrab
 ```
 
-    **Tang Primer 20k (Gowin):** (requires Apicula toolchain to be installed separately)
+    **Tang Primer 20k (Gowin):**
+
 ```bash
     # Synth
     make tangprimer20k
