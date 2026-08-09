@@ -13,12 +13,12 @@ CLK ?= 12
 # verbose
 V ?= 0
 
-TOP ?= orangecrab
+TOP = orangecrab # Default, overriden by all relevant make sequences
 
 # Out dir
 SYNTH_DIR := synth
 OUT_DIR := $(SYNTH_DIR)/out
-PLL_FILE := $(OUT_DIR)/pll
+ORANGECRAB_PLL_FILE := $(OUT_DIR)/pll
 
 # Toolchain
 TOOLCHAIN_URL := https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2025-12-08/oss-cad-suite-linux-x64-20251208.tgz
@@ -43,7 +43,7 @@ endif
 # RTL files
 RTL_DIR := rtl
 SVH_DIR := $(RTL_DIR)/common/
-SV_FILES = $(shell find $(RTL_DIR) -name "*.sv") \
+SV_FILES := $(shell find $(RTL_DIR) -name "*.sv") \
 	${SYNTH_DIR}/rtl/${TOP}.sv
 
 # --- Gowin / Tang Primer 20k toolchain ---
@@ -64,10 +64,10 @@ orangecrab: $(OUT_DIR)/$(PROJ).dfu | $(OUT_DIR)
 
 dfu-orangecrab: TOP := orangecrab
 dfu-orangecrab: $(OUT_DIR)/$(PROJ).dfu | $(OUT_DIR)
-	dfu-util --alt 0 -D $
+	dfu-util --alt 0 -D $<
 
-show: TOP := orangecrab
-show: $(OUT_DIR)/$(PROJ).svg $(OUT_DIR)/$(PROJ).png | $(OUT_DIR)
+show-orangecrab: TOP := orangecrab
+show-orangecrab: $(OUT_DIR)/$(PROJ).svg $(OUT_DIR)/$(PROJ).png | $(OUT_DIR)
 
 %.svg: %.v
 	yosys -p "read_verilog -sv -defer $<; synth_ecp5 -run :coarse -top $(TOP); uniquify; show -format svg -prefix $(basename $@) -colors 1 -wireshape plaintext $(TOP).CPU"
@@ -75,11 +75,11 @@ show: $(OUT_DIR)/$(PROJ).svg $(OUT_DIR)/$(PROJ).png | $(OUT_DIR)
 %.png: %.svg
 	convert $< $@
 
-$(OUT_DIR)/$(PROJ).v: $(SV_FILES) $(SVH_DIR) $(PLL_FILE).v | $(OUT_DIR)
-	sv2v $(SV2V_VERBOSE) -Ealways -DSYNTHESIS -I $(SVH_DIR) $(SV_FILES) $(PLL_FILE).v -w $@
+$(OUT_DIR)/$(PROJ)-orangecrab.v: $(SV_FILES) $(SVH_DIR) $(ORANGECRAB_PLL_FILE).v | $(OUT_DIR)
+	sv2v $(SV2V_VERBOSE) -Ealways -DSYNTHESIS -I $(SVH_DIR) $(SV_FILES) $(ORANGECRAB_PLL_FILE).v -w $@
 
-$(PLL_FILE).v: | $(OUT_DIR)
-	ecppll -i 48 -o $(CLK) -f $(PLL_FILE).v
+$(ORANGECRAB_PLL_FILE).v: | $(OUT_DIR)
+	ecppll -i 48 -o $(CLK) -f $(ORANGECRAB_PLL_FILE).v
 
 # Build the yosys script.
 # The script will call read_verilog
@@ -134,6 +134,10 @@ dfu-tangprimer20k-flash: $(OUT_DIR)/$(PROJ)-primer20k.fs
 
 $(OUT_DIR)/$(PROJ)-primer20k.v: $(SV_FILES) $(SVH_DIR) | $(OUT_DIR)
 	sv2v $(SV2V_VERBOSE) -Ealways -DSYNTHESIS -I $(SVH_DIR) $(SV_FILES) -w $@
+
+# where gowin rules end
+
+# and common/toolchain rules start pls
 
 $(OUT_DIR):
 	mkdir -p $@
